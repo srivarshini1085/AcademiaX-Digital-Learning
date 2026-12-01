@@ -1,0 +1,16 @@
+# Replace placeholders with the team's real GitHub usernames before relying on
+# GitHub's automatic review requests. Do not use these placeholders as identities.
+/backend/eureka-server/ @NAME1
+/backend/api-gateway/ @NAME1
+/backend/auth-service/ @NAME2
+/backend/course-service/ @NAME2
+/backend/enrollment-service/ @NAME3
+/backend/payment-service/ @NAME3
+/backend/notification-service/ @NAME3
+/frontend/ @NAME4
+/docs/ @NAME4
+/scripts/ @NAME4
+/postman/ @NAME4
+/.github/ @NAME4
+/TEAM.md @NAME4
+/CONTRIBUTING.md @NAME4

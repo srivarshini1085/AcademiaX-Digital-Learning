@@ -1,0 +1,22 @@
+CREATE TABLE courses (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    code VARCHAR(255) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description VARCHAR(1000),
+    instructor_id BIGINT NOT NULL,
+    department VARCHAR(255) NOT NULL,
+    level VARCHAR(255) NOT NULL,
+    credits INT NOT NULL,
+    total_seats INT NOT NULL,
+    available_seats INT NOT NULL,
+    tuition_fee DECIMAL(10,2) NOT NULL,
+    semester VARCHAR(255) NOT NULL,
+    academic_year VARCHAR(255) NOT NULL,
+    enrollment_deadline DATETIME(6) NOT NULL,
+    deleted BIT NOT NULL,
+    version BIGINT,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_courses_code UNIQUE (code)
+);

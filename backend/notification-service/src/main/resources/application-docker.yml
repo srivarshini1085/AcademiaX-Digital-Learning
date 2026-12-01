@@ -1,0 +1,8 @@
+spring:
+  config:
+    activate:
+      on-profile: docker
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://${EUREKA_USER}:${EUREKA_PASSWORD}@eureka-server:8761/eureka/}

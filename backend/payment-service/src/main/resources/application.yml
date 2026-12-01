@@ -1,0 +1,123 @@
+server:
+  port: ${PORT:8084}
+
+jwt:
+  secret: ${JWT_SECRET:}
+  issuer: academiax-auth-service
+  audience: academiax-api
+internal:
+  token: ${INTERNAL_TOKEN:}
+
+spring:
+  application:
+    name: payment-service
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 1
+  mvc:
+    throw-exception-if-no-handler-found: true
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/academiax_payment?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+    show-sql: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://${EUREKA_USER}:${EUREKA_PASSWORD}@localhost:8761/eureka/}
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${EUREKA_INSTANCE_INSTANCE_ID:${spring.application.name}@${server.port:8084}}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
+    health-check-url-path: /actuator/health
+    status-page-url-path: /actuator/info
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true
+
+spring.cloud.openfeign:
+  circuitbreaker:
+    enabled: true
+  client:
+    config:
+      default:
+        connectTimeout: ${FEIGN_CONNECT_TIMEOUT:1000}
+        readTimeout: ${FEIGN_READ_TIMEOUT:3000}
+
+upi:
+  payee-vpa: ${UPI_PAYEE_VPA}
+  payee-name: ${UPI_PAYEE_NAME}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      feignDefault:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+    instances:
+      ENROLLMENTSERVICE:
+        baseConfig: feignDefault
+        ignoreExceptions:
+          - com.academiax.payment.exception.ConflictException
+          - com.academiax.payment.exception.DeadlinePassedException
+  retry:
+    instances:
+      ENROLLMENTSERVICE:
+        maxAttempts: 3
+        waitDuration: 500ms
+        ignoreExceptions:
+          - com.academiax.payment.exception.ConflictException
+          - com.academiax.payment.exception.DeadlinePassedException
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    level: "%5p [%X{correlationId:-}]"
+
+# Fast failover for the "kill an instance" demo: short instance cache, and retry the next instance on connection failure only
+spring.cloud.loadbalancer:
+  cache:
+    ttl: 5s
+  retry:
+    enabled: true
+    retry-on-all-operations: true
+    max-retries-on-same-service-instance: 0
+    max-retries-on-next-service-instance: 2
+    retryable-exceptions:
+      - java.net.ConnectException
+      - java.net.NoRouteToHostException
+      - java.net.UnknownHostException

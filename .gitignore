@@ -1,0 +1,20 @@
+
+**/target/
+**/node_modules/
+**/.env
+**/.env.*
+!.env.example
+**/.idea/
+**/.vscode/*
+!.vscode/launch.json
+.run/
+**/dist/
+**/build/
+.DS_Store
+npm-debug.log*
+backups/
+.claude/
+
+# Local production and Postman environment files
+frontend/.env.production
+postman/AcademiaX.local.postman_environment.json
